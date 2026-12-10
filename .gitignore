@@ -4,6 +4,7 @@ __pycache__/
 
 .qgis_runtime*/
 .codex_maps_link/
+.rail-network-cache/
 
 地图输出/历史版本/
 地图输出/**/构建报告.json

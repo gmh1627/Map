@@ -21,6 +21,7 @@ from parse_source import read_rail_records  # noqa: E402
 WEB = ROOT / "web"
 DATA = WEB / "data"
 SOURCE = ROOT / "制图工具" / "数据源" / "GeoPackage" / "travel_map_home2_min_gan.gpkg"
+SOURCE_INFO = ROOT / "制图工具" / "scripts" / "travel_history" / "rail_network_source.json"
 NATIONAL = ROOT / "地图输出" / "全国专题图" / "全国足迹" / "全国足迹_数据.gpkg"
 ROUTES = ROOT / "地图输出" / "全国专题图" / "全国足迹" / "铁路轨迹.gpkg"
 ROUTE_TIMES = DATA / "route_times.json"
@@ -460,6 +461,8 @@ def main() -> int:
         network_station_count = export_network_stations(DATA / "network_stations.geojson")
         rail_city_count = export_rail_cities(DATA / "rail_visited_cities.geojson", DATA / "visited_cities.geojson")
         metadata = {"rail_segments": rail_segments, "rail_overview_segments": overview_segments, "route_count": route_count, "station_count": station_count, "network_station_count": network_station_count, "rail_city_count": rail_city_count, "province_boundaries": province_boundary_count, "city_boundaries": city_boundary_count, "source": str(SOURCE), "railway_simplify_degrees": 0.02, "railway_overview_min_span_degrees": 0.02, "route_simplify_degrees": 0.0, "administrative_simplify_degrees": 0.0}
+        if SOURCE_INFO.exists():
+            metadata["network_source"] = json.loads(SOURCE_INFO.read_text(encoding="utf-8"))
         route_layer = QgsVectorLayer(f"{ROUTES.as_posix()}|layername=rail_routes", "routes", "ogr")
         station_layer = QgsVectorLayer(f"{NATIONAL.as_posix()}|layername=记录车站", "stations", "ogr")
         city_layer = QgsVectorLayer(f"{NATIONAL.as_posix()}|layername=去过的城市", "cities", "ogr")

@@ -10,10 +10,10 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parents[2]
 ROUTES = ROOT / "web" / "data" / "visited_routes.geojson"
-INTENTIONAL_REVERSALS = {39}  # G7725 changes direction at Tongling.
+INTENTIONAL_REVERSALS = {("G7725", "合肥南", "芜湖")}  # Changes direction at Tongling.
 EXPECTED_ENDPOINT_REVERSALS = {
-    139: {1},  # K1457 leaves Chifeng South through the station throat.
-    140: {4},  # K957 leaves Tongliao through the station throat.
+    ("K1457", "赤峰南", "通辽"): {1},  # Leaves through the station throat.
+    ("K957", "通辽", "乌兰浩特"): {4},
 }
 
 
@@ -109,9 +109,16 @@ def endpoint_reversals(points: list[list[float]]) -> list[dict]:
 def main() -> int:
     collection = json.loads(ROUTES.read_text(encoding="utf-8"))
     findings = []
+    intentional_sequences = []
+    expected_endpoint_sequences = {}
     for feature in collection.get("features", []):
         properties = feature.get("properties", {})
         seq = int(properties.get("seq", 0))
+        identity = tuple(properties.get(field) for field in ("train", "origin", "destination"))
+        if identity in INTENTIONAL_REVERSALS:
+            intentional_sequences.append(seq)
+        if identity in EXPECTED_ENDPOINT_REVERSALS:
+            expected_endpoint_sequences[seq] = EXPECTED_ENDPOINT_REVERSALS[identity]
         paths = route_paths(feature.get("geometry", {}))
         item = {
             "seq": seq,
@@ -121,14 +128,14 @@ def main() -> int:
         }
         if len(paths) != 1:
             item["parts"] = len(paths)
-        if seq not in INTENTIONAL_REVERSALS:
+        if identity not in INTENTIONAL_REVERSALS:
             points = paths[0] if paths else []
             repeats = repeated_vertices(points)
             returns = short_returns(points)
             reversals = [
                 item
                 for item in endpoint_reversals(points)
-                if item["index"] not in EXPECTED_ENDPOINT_REVERSALS.get(seq, set())
+                if item["index"] not in EXPECTED_ENDPOINT_REVERSALS.get(identity, set())
             ]
             if repeats:
                 item["repeated_vertices"] = repeats
@@ -141,10 +148,10 @@ def main() -> int:
 
     report = {
         "route_count": len(collection.get("features", [])),
-        "intentional_reversal_sequences": sorted(INTENTIONAL_REVERSALS),
+        "intentional_reversal_sequences": sorted(intentional_sequences),
         "expected_endpoint_reversals": {
             str(seq): sorted(indices)
-            for seq, indices in sorted(EXPECTED_ENDPOINT_REVERSALS.items())
+            for seq, indices in sorted(expected_endpoint_sequences.items())
         },
         "findings": findings,
         "errors": [] if not findings else ["route geometry findings remain"],

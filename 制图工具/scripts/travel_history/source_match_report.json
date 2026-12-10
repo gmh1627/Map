@@ -1008,6 +1008,13 @@
       "tags": "\"name:en\"=>\"Yudu\",\"railway\"=>\"station\",\"wikidata\"=>\"Q17498967\",\"wikipedia\"=>\"zh:于都站\"",
       "score": 4
     },
+    "中山北": {
+      "fid": 89754,
+      "lon": 113.3770449,
+      "lat": 22.5608246,
+      "tags": "\"alt_name\"=>\"中山北站;Zhongshan North;Zhongshan North Railway Station;Zhongshanbei Railway Station\",\"name:en\"=>\"Zhongshanbei\",\"public_transport\"=>\"station\",\"railway\"=>\"station\",\"train\"=>\"yes\"",
+      "score": 7
+    },
     "岢岚": {
       "fid": 5934,
       "lon": 111.5749274,
@@ -1021,6 +1028,13 @@
       "lat": 45.6156263,
       "tags": "\"alt_name\"=>\"白城站;白城火车站;Baicheng Railway Station\",\"name:en\"=>\"Baicheng\",\"name:ru\"=>\"Байчэн\",\"operator\"=>\"中国铁路沈阳局集团有限公司 白城车务段\",\"public_transport\"=>\"station\",\"railway\"=>\"station\",\"railway:ref\"=>\"56504\"",
       "score": 6
+    },
+    "蓟州": {
+      "fid": 6579,
+      "lon": 117.36260340000001,
+      "lat": 39.9936505,
+      "tags": "\"alt_name\"=>\"蓟州站;蓟州火车站;Jizhou Railway Station\",\"name:en\"=>\"Jizhou\",\"name:zh\"=>\"蓟州\",\"old_name\"=>\"蓟县南;蓟州南\",\"public_transport\"=>\"station\",\"railway\"=>\"station\",\"railway:position:exact\"=>\"82.896\",\"railway:ref\"=>\"11132\",\"train\"=>\"yes\",\"wikidata\"=>\"Q24067025\",\"wikipedia\"=>\"zh:蓟州站\"",
+      "score": 7
     },
     "北京朝阳": {
       "fid": 6836,
@@ -1811,6 +1825,7 @@
     "清河": 10,
     "北京北": 11,
     "柳州": 17,
+    "中山北": 3,
     "驻马店": 2,
     "深圳东": 6,
     "驻马店西": 3,

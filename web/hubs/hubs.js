@@ -5,6 +5,7 @@
     guangzhou: { title: "广州及周边", bounds: [[22.05, 112.70], [24.10, 114.32]], cities: ["广州", "佛山", "东莞", "深圳", "中山", "惠州", "韶关", "香港"] },
   };
   const map = L.map("map", { preferCanvas: true, zoomControl: true, attributionControl: true });
+  map.attributionControl.addAttribution('铁路数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="https://download.geofabrik.de/asia/china.html">Geofabrik</a>');
   map.createPane("areas").style.zIndex = 210;
   map.createPane("boundaries").style.zIndex = 320;
   map.createPane("routes").style.zIndex = 430;
@@ -28,7 +29,7 @@
     : { pane: "routes", color: inner ? "#fffdf7" : "#283237", weight: inner ? 1.55 : 4.4, opacity: .97, lineCap: "round", lineJoin: "round" };
   const routeTooltip = (feature, layer) => {
     const p = feature.properties;
-    layer.bindTooltip(`${p.train || ""} · ${p.origin || ""}—${p.destination || ""} · ${p.table_km || 0} km`, { sticky: true, className: "hub-route-tooltip" });
+    layer.bindTooltip(`${p.train ? p.train + " · " : ""}${p.origin || ""}—${p.destination || ""} · ${p.table_km || 0} km`, { sticky: true, className: "hub-route-tooltip" });
   };
   function buildTabs() {
     $("hubTabs").innerHTML = Object.entries(HUBS).map(([key, hub]) => `<button class="hub-tab" type="button" role="tab" data-hub="${key}" aria-selected="${key === currentKey}">${hub.title}</button>`).join("");
@@ -61,7 +62,7 @@
     layers.cityLabels = L.geoJSON(datasets.cityLabels, { filter: (feature) => hub.cities.includes(feature.properties.display), pointToLayer: (_, latlng) => L.circleMarker(latlng, { radius: 0, opacity: 0, fillOpacity: 0 }), onEachFeature: (feature, layer) => layer.bindTooltip(feature.properties.display || "", { permanent: true, direction: "right", offset: [4, 0], className: "hub-city-label" }) });
     applyVisibility();
     $("routeHeading").textContent = `${routes.length} 段相关行程`;
-    $("routeList").innerHTML = routes.slice().sort((a, b) => Number(a.properties.seq) - Number(b.properties.seq)).map((feature) => { const p = feature.properties; return `<div class="hub-route"><strong>${p.train || ""} · ${p.origin || ""}—${p.destination || ""}</strong><small>${p.date || "日期未录入"} · ${p.table_km || 0} km${p.time ? ` · ${p.time}` : ""}</small></div>`; }).join("") || '<div class="hub-route">当前范围没有相关行程</div>';
+    $("routeList").innerHTML = routes.slice().sort((a, b) => Number(a.properties.seq) - Number(b.properties.seq)).map((feature) => { const p = feature.properties; return `<div class="hub-route"><strong>${p.train ? p.train + " · " : ""}${p.origin || ""}—${p.destination || ""}</strong><small>${p.date || "日期未录入"} · ${p.table_km || 0} km${p.time ? ` · ${p.time}` : ""}</small></div>`; }).join("") || '<div class="hub-route">当前范围没有相关行程</div>';
     $("status").textContent = "选择枢纽查看局部铁路行程";
   }
   function applyVisibility() {

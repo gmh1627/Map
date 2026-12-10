@@ -17,6 +17,8 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from parse_source import route_control_points
+
 import networkx as nx
 import numpy as np
 from scipy.spatial import cKDTree
@@ -148,50 +150,10 @@ WAYPOINT_COORDS = {
     "免渡河": (121.0529533, 49.0910704),
     "牙克石": (120.7311845, 49.2770342),
 }
-ROUTE_WAYPOINTS = {
-    8: ["江门"],
-    9: ["江门"],
-    10: ["江门"],
-    11: ["江门"],
-    13: ["江门"],
-    18: ["江门"],
-    19: ["江门"],
-    33: ["江门"],
-    34: ["商丘", "开封"],
-    38: ["兰考南", "亳州南"],
-    39: ["无为", "铜陵"],
-    42: ["舒城东", "庐江西", "桐城南"],
-    44: ["铜陵北", "无为"],
-    45: ["江门"],
-    47: ["常平", "樟木头", "平湖"],
-    51: ["南京南", "句容西", "溧阳", "长兴", "湖州东", "苏州南"],
-    65: [
-        "龙南东",
-        "龙川西",
-        "河源东",
-        "惠州北",
-        "广州新塘",
-    ],
-    66: ["江门"],
-    81: ["衡水", "阜阳", "六安"],
-    82: ["六安", "阜阳", "衡水"],
-    88: ["白沟", "霸州西", "固安"],
-    91: ["衡水", "阜阳", "六安"],
-    92: ["商丘", "开封", "郑州"],
-    99: ["桂林北"],
-    108: ["辛集"],
-    113: ["张家口"],
-    114: ["衡水", "阜阳", "六安"],
-    128: ["六安", "阜阳", "衡水"],
-    129: ["沙城"],
-    131: ["涿州东", "石家庄", "郑州东", "广州北"],
-    132: ["佛山", "茂名南"],
-}
-
 # Extra points used only to keep a route on the intended physical railway.
 # They do not appear as principal itinerary controls in the route report.
 ROUTE_SHAPING_WAYPOINTS = {
-    65: [
+    ("赣州西", "广州东", "G1305"): [
         "龙南东",
         "龙川西",
         "河源东",
@@ -201,7 +163,7 @@ ROUTE_SHAPING_WAYPOINTS = {
         "增城",
         "广州新塘",
     ],
-    131: [
+    ("北京西", "广州", "D901"): [
         "涿州东",
         "保定东",
         "石家庄",
@@ -442,6 +404,9 @@ def main() -> int:
         )
         if not rail.isValid():
             raise RuntimeError(f"Invalid rail network: {rail.source()}")
+        # Fresh OSM extracts also contain platforms and lifecycle geometry.
+        # Route only on operational tracks, consistently with the web base map.
+        rail.setSubsetString('"railway" IN (\'rail\', \'light_rail\', \'subway\')')
 
         graph = nx.Graph()
         coordinate_to_node: dict[tuple[float, float], int] = {}
@@ -1040,7 +1005,7 @@ def main() -> int:
                 record["train"], service_class
             )
             reported_waypoints = record.get(
-                "control_points", ROUTE_WAYPOINTS.get(record["seq"], [])
+                "control_points", route_control_points(record["origin"], record["destination"], record["train"])
             )
             shaping_waypoints = record.get(
                 "shaping_points", reported_waypoints
@@ -1054,7 +1019,7 @@ def main() -> int:
                 record["origin"],
                 *record.get(
                     "shaping_points",
-                    ROUTE_SHAPING_WAYPOINTS.get(record["seq"], shaping_waypoints),
+                    ROUTE_SHAPING_WAYPOINTS.get((record["origin"], record["destination"], record["train"]), shaping_waypoints),
                 ),
                 record["destination"],
             ]

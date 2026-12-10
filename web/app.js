@@ -1,5 +1,6 @@
 (() => {
   const map = L.map("map", { zoomControl: true, preferCanvas: true, attributionControl: true }).setView([35.5, 105.5], 4);
+  map.attributionControl.addAttribution('铁路数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="https://download.geofabrik.de/asia/china.html">Geofabrik</a>');
   const bounds = L.latLngBounds([[17.5, 73.5], [53.6, 135.2]]);
   const HUBS = {
     all: { label: "全部范围", bounds },
@@ -17,7 +18,7 @@
   const cityPromises = {};
   let cityLabelKey = null;
   let stationKey = null;
-  const DATA_VERSION = "d75830c02eba";
+  const DATA_VERSION = "34b7254fde2b";
   const selectedYears = new Set();
   let selectedHub = "all";
   const stationCoordinates = new Map();
@@ -323,7 +324,7 @@
   }
   function routePopup(feature, layer) {
     const p = feature.properties;
-    layer.bindTooltip(`${p.train || ""} · ${p.origin || ""}—${p.destination || ""} · ${p.table_km || 0} km`, { sticky: true, className: "route-tooltip" });
+    layer.bindTooltip(`${p.train ? p.train + " · " : ""}${p.origin || ""}—${p.destination || ""} · ${p.table_km || 0} km`, { sticky: true, className: "route-tooltip" });
   }
   function renderRouteList() {
     const query = $("routeSearch").value.trim().toLowerCase();
@@ -337,7 +338,7 @@
       const p = feature.properties;
       const id = Number(p.seq);
       const details = [p.date || "日期未录入", p.time || "时间未录入", `${p.table_km || 0} km`].filter(Boolean).join(" · ");
-      return `<label class="route-option"><input type="checkbox" data-route-id="${id}"${selectedRouteIds.has(id) ? " checked" : ""}><span class="route-option-main"><strong>${p.train} · ${p.origin}—${p.destination}</strong><small>${details}</small></span></label>`;
+      return `<label class="route-option"><input type="checkbox" data-route-id="${id}"${selectedRouteIds.has(id) ? " checked" : ""}><span class="route-option-main"><strong>${p.train ? p.train + " · " : ""}${p.origin}—${p.destination}</strong><small>${details}</small></span></label>`;
     }).join("") || '<div class="note">没有匹配的路线</div>';
   }
   loadStartup().then((data) => {

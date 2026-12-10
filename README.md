@@ -48,9 +48,9 @@
 
 ## 本地数据
 
-`制图工具/数据源/GeoPackage/travel_map_home2_min_gan.gpkg` 约 213 MB，包含全国铁路 OSM 线与点，是 `travel_history/build_routes.py`、`travel_history/inspect_sources.py` 和计划行程选路脚本的原始数据源。它超过 GitHub 普通仓库的单文件限制，只在本机保留并由 `.gitignore` 排除；运行这些脚本前需要确保该文件存在。
+`制图工具/数据源/GeoPackage/travel_map_home2_min_gan.gpkg` 包含全国铁路 OSM 线与点，是 `travel_history/build_routes.py`、`travel_history/inspect_sources.py` 和计划行程选路脚本的原始数据源。它超过 GitHub 普通仓库的单文件限制，只在本机保留并由 `.gitignore` 排除；运行这些脚本前需要确保该文件存在。`travel_history/update_rail_network.py` 可从 Geofabrik 更新中国及台湾铁路数据（QGIS Python 需安装 `osmium`），下载缓存与旧版备份保存在忽略目录 `.rail-network-cache/`；数据日期和校验值见 `travel_history/rail_network_source.json`。更新本地路网后，再运行 `railway_web/build_web_data.py` 发布新版全国底图。已有乘车几何不会随底图刷新自动改线。
 
-`k158_planned` 保存按中国铁路 12306 的 `2026-08-23` 时刻表绘制 K158 专题图所需的数据和脚本。K158 同时作为第 `133` 段普铁记录写入全国足迹，采用 `2725 km` 的统计里程；中间经停站仅用于约束路线，不增加全国图的到发车站数量。
+`k158_planned` 保存按中国铁路 12306 的 `2026-08-23` 时刻表绘制 K158 专题图所需的数据和脚本。K158 同时作为普铁记录写入全国足迹，采用 `2725 km` 的统计里程；中间经停站仅用于约束路线，不增加全国图的到发车站数量。
 
 早期的 `travel_map.gpkg` 没有现行脚本引用，已删除。已发布地图目录中的专题 `.gpkg` 是体积较小、可继续编辑的工程数据，仍纳入仓库。
 

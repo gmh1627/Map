@@ -27,19 +27,44 @@ class ArticleTimetableTests(unittest.TestCase):
 
     def test_current_article_has_complete_timetable_and_correct_direction(self):
         records = read_rail_records(DEFAULT_POST)
-        self.assertEqual(len(records), 150)
-        self.assertEqual(sum(r["distance_km"] for r in records), 63248)
-        self.assertEqual((records[10]["origin"], records[10]["destination"]), ("广州南", "湛江西"))
-        self.assertEqual(records[104]["time"], "11:37-19:03")
-        self.assertEqual(records[106]["date"], "2026.4.19")
+        self.assertEqual(len(records), 152)
+        self.assertEqual(sum(r["distance_km"] for r in records), 63350)
+        def find(train, origin, destination):
+            return next(r for r in records if (r["train"], r["origin"], r["destination"]) == (train, origin, destination))
+        june_return = next(r for r in records if r["date"] == "2022.6.28" and r["origin"] == "广州南")
+        self.assertEqual(june_return["destination"], "湛江西")
+        self.assertEqual(find("G2694", "深圳北", "合肥西")["time"], "11:37-19:03")
+        self.assertEqual(find("C2726", "大兴机场", "北京西")["date"], "2026.4.19")
         self.assertEqual(
-            tuple(records[148][field] for field in ("date", "origin", "destination", "train", "distance_km", "time")),
+            tuple(find("G8851", "北京西", "大兴机场")[field] for field in ("date", "origin", "destination", "train", "distance_km", "time")),
             ("2026.11.21", "北京西", "大兴机场", "G8851", 47, "7:31-8:00"),
         )
         self.assertEqual(
-            tuple(records[149][field] for field in ("date", "origin", "destination", "train", "distance_km", "time", "note")),
+            tuple(find("K1786", "东营", "北京丰台")[field] for field in ("date", "origin", "destination", "train", "distance_km", "time", "note")),
             ("2026.11.23", "东营", "北京丰台", "K1786", 535, "8:07-15:10", ""),
         )
+        self.assertEqual(
+            tuple(find("N1687", "北京", "蓟州")[field] for field in ("date", "origin", "destination", "train", "distance_km", "time", "note", "service_class")),
+            ("2026.12.5", "北京", "蓟州", "N1687", 83, "9:21-10:24", "11月25日车次变更后第一次乘车", "conventional"),
+        )
+
+    def test_blank_train_numbers_preserve_emu_classification(self):
+        records = read_rail_records(DEFAULT_POST)
+        blanks = [r for r in records if not r["train"]]
+        self.assertEqual(len(blanks), 7)
+        self.assertTrue(all(r["service_class"] == "highspeed" for r in blanks))
+        self.assertFalse(any(r["train"] == "不详" for r in records))
+        xiaolan = next(r for r in blanks if r["origin"] == "小榄")
+        self.assertEqual((xiaolan["date"], xiaolan["destination"], xiaolan["distance_km"]), ("2018.8", "中山北", 19))
+
+    def test_inserting_earlier_trip_keeps_route_controls_with_the_trip(self):
+        records = self.parse([
+            "|2018.8|小榄|中山北||19|||",
+            "|2026.5.31|北京西|广州|D901|2298|20:10-07:45||",
+            "|2024.1.1|合肥南|芜湖|G7725|200|||",
+        ])
+        self.assertEqual(records[1]["control_points"], ["涿州东", "石家庄", "郑州东", "广州北"])
+        self.assertEqual(records[2]["control_points"], ["无为", "铜陵"])
 
 
 if __name__ == "__main__":

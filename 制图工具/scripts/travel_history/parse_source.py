@@ -57,7 +57,38 @@ ROUTE_CONTROL_POINTS = {
     ("北京西", "菏泽", "K105"): ["衡水"],
     ("菏泽东", "合肥西", "G3935"): ["曹县西", "商丘", "阜阳西"],
     ("东营", "北京丰台", "K1786"): ["利津南", "阳信", "商河北", "德州", "沧州", "杨柳青", "天津西", "广阳"],
+    ("湛江西", "广州南", ""): ["江门"],
+    ("广州南", "湛江西", ""): ["江门"],
+    ("广州南", "湛江西", "C6945"): ["江门"],
+    ("广州南", "湛江西", "C6961"): ["江门"],
+    ("湛江西", "广州南", "C6914"): ["江门"],
+    ("广州南", "湛江西", "C7731"): ["江门"],
+    ("合肥", "郑州", "T326"): ["商丘", "开封"],
+    ("郑州东", "合肥", "G1885"): ["兰考南", "亳州南"],
+    ("合肥南", "芜湖", "G7725"): ["无为", "铜陵"],
+    ("合肥南", "安庆", "G7071"): ["舒城东", "庐江西", "桐城南"],
+    ("铜陵", "合肥南", "G7424"): ["铜陵北", "无为"],
+    ("广州南", "湛江西", "C6967"): ["江门"],
+    ("东莞", "深圳", "C7131"): ["常平", "樟木头", "平湖"],
+    ("合肥南", "上海南", "C3020"): ["南京南", "句容西", "溧阳", "长兴", "湖州东", "苏州南"],
+    ("赣州西", "广州东", "G1305"): ["龙南东", "龙川西", "河源东", "惠州北", "广州新塘"],
+    ("广州南", "湛江西", "C6951"): ["江门"],
+    ("北京丰台", "合肥", "Z225"): ["衡水", "阜阳", "六安"],
+    ("合肥", "北京丰台", "Z227"): ["六安", "阜阳", "衡水"],
+    ("白洋淀", "北京丰台", "C128"): ["白沟", "霸州西", "固安"],
+    ("合肥", "新乡", "K2276"): ["商丘", "开封", "郑州"],
+    ("永州", "柳州", "D3969"): ["桂林北"],
+    ("北京丰台", "太原", "K609"): ["辛集"],
+    ("大同南", "北京北", "G2514"): ["张家口"],
+    ("北京丰台", "张家口", "Z183"): ["沙城"],
+    ("北京西", "广州", "D901"): ["涿州东", "石家庄", "郑州东", "广州北"],
+    ("广州", "湛江北", "G5689"): ["佛山", "茂名南"],
 }
+
+
+def route_control_points(origin: str, destination: str, train: str) -> list[str]:
+    """Keep itinerary controls attached to trips when table rows are inserted."""
+    return ROUTE_CONTROL_POINTS.get((origin, destination, "" if train == "不详" else train), [])
 
 
 def split_markdown_row(line: str) -> list[str]:
@@ -119,13 +150,15 @@ def classify_service(train: str, origin: str, destination: str) -> str:
         return "conventional"
     if normalized.startswith(("G", "C", "D", "S")):
         return "highspeed"
-    if normalized == "不详":
+    if normalized in {"", "不详"}:
         # Zhanjiang West services after the 2018 opening of the Jiangmao-
         # Shenzhen-Zhanjiang corridor used the passenger railway.
         if "湛江西" in {origin, destination} and (
             origin in {"小榄", "佛山西", "广州南", "湛江西"}
             or destination in {"小榄", "佛山西", "广州南", "湛江西"}
         ):
+            return "highspeed"
+        if {origin, destination} == {"小榄", "中山北"}:
             return "highspeed"
         return "unknown"
     return "conventional"
@@ -164,7 +197,7 @@ def parse_rail_records(lines: list[str]) -> list[dict]:
                 "time": row.get("时间", "") if date_column != "时间" else "",
                 "note": row.get("备注", ""),
             }
-        controls = ROUTE_CONTROL_POINTS.get((origin, destination, train))
+        controls = route_control_points(origin, destination, train)
         if controls:
             record["control_points"] = controls
         records.append(record)
@@ -183,7 +216,7 @@ def read_rail_records(path: Path = DEFAULT_POST) -> list[dict]:
             raise ValueError(f"Unexpected railway sequence: {row['seq']}")
         record = {**row, "seq": index, "distance_km": int(row["distance_km"])}
         record["service_class"] = classify_service(row["train"], row["origin"], row["destination"])
-        controls = ROUTE_CONTROL_POINTS.get((row["origin"], row["destination"], row["train"]))
+        controls = route_control_points(row["origin"], row["destination"], row["train"])
         if controls:
             record["control_points"] = controls
         records.append(record)

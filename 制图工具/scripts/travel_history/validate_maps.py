@@ -35,32 +35,28 @@ EXPECTED_COUNTS = {
     "统一市界": 1,
 }
 EXPECTED_NEW_ROUTES = {
-    39: ("G7725", "合肥南", "芜湖", ["无为", "铜陵"]),
-    131: ("D901", "北京西", "广州", ["涿州东", "石家庄", "郑州东", "广州北"]),
-    132: ("G5689", "广州", "湛江北", ["佛山", "茂名南"]),
-    133: (
-        "K158",
-        "湛江",
-        "北京西",
-        [
+    ("", "小榄", "中山北"): [],
+    ("G7725", "合肥南", "芜湖"): ["无为", "铜陵"],
+    ("D901", "北京西", "广州"): ["涿州东", "石家庄", "郑州东", "广州北"],
+    ("G5689", "广州", "湛江北"): ["佛山", "茂名南"],
+    ("K158", "湛江", "北京西"): [
             "遂溪", "廉江", "陆川", "玉林", "贵港", "柳州", "桂林北",
             "全州南", "永州", "衡阳", "长沙", "武昌", "花园", "广水",
             "信阳", "驻马店", "西平", "漯河", "许昌", "郑州", "新乡",
             "鹤壁", "安阳", "邯郸", "邢台", "石家庄", "定州", "保定",
             "高碑店",
-        ],
-    ),
-    134: ("K1036", "合肥", "德州", ["蚌埠", "宿州", "徐州"]),
-    135: ("G816", "德州东", "北京南", []),
-    136: ("D1091", "清河", "八达岭长城", []),
-    137: ("D1036", "八达岭长城", "清河", []),
-    146: ("K105", "北京西", "菏泽", ["衡水"]),
-    147: ("G3935", "菏泽东", "合肥西", ["曹县西", "商丘", "阜阳西"]),
-    148: ("K1036", "合肥", "北京丰台", ["蚌埠", "宿州", "徐州", "德州", "沧州", "天津西", "广阳"]),
-    149: ("G8851", "北京西", "大兴机场", []),
-    150: ("K1786", "东营", "北京丰台", ["利津南", "阳信", "商河北", "德州", "沧州", "杨柳青", "天津西", "广阳"]),
+    ],
+    ("K1036", "合肥", "德州"): ["蚌埠", "宿州", "徐州"],
+    ("G816", "德州东", "北京南"): [],
+    ("D1091", "清河", "八达岭长城"): [],
+    ("D1036", "八达岭长城", "清河"): [],
+    ("K105", "北京西", "菏泽"): ["衡水"],
+    ("G3935", "菏泽东", "合肥西"): ["曹县西", "商丘", "阜阳西"],
+    ("K1036", "合肥", "北京丰台"): ["蚌埠", "宿州", "徐州", "德州", "沧州", "天津西", "广阳"],
+    ("G8851", "北京西", "大兴机场"): [],
+    ("K1786", "东营", "北京丰台"): ["利津南", "阳信", "商河北", "德州", "沧州", "杨柳青", "天津西", "广阳"],
+    ("N1687", "北京", "蓟州"): [],
 }
-EXPECTED_NETWORK_OVERRIDES = {95: ("highspeed", "conventional")}
 
 
 def parse_args() -> argparse.Namespace:
@@ -115,6 +111,11 @@ def main() -> int:
         parsed = json.loads(PARSED_SOURCE.read_text(encoding="utf-8"))
         expected_records = {
             int(record["seq"]): record for record in parsed["rail_records"]
+        }
+        expected_network_overrides = {
+            int(record["seq"]): ("highspeed", "conventional")
+            for record in expected_records.values()
+            if record["train"] == "D37"
         }
         web_path = RAILWAY_ROOT / "web/data/visited_routes.geojson"
         if not web_path.exists():
@@ -210,7 +211,12 @@ def main() -> int:
                 errors.append(
                     f"Unexpected railway service totals: {service_summary}"
                 )
-            d901 = route_features.get(131)
+            def find_route(train, origin, destination):
+                return next((feature for feature in route_features.values() if
+                    (str(feature["train"]), str(feature["origin"]), str(feature["destination"]))
+                    == (train, origin, destination)), None)
+
+            d901 = find_route("D901", "北京西", "广州")
             if d901 is None:
                 errors.append("Missing D901 geometry")
             else:
@@ -230,7 +236,7 @@ def main() -> int:
                     errors.append("D901 incorrectly follows the conventional line at Zhengzhou")
                 if guangzhou_north_distance > 0.01:
                     errors.append("D901 does not pass Guangzhou North before entering Guangzhou")
-            g3935 = route_features.get(147)
+            g3935 = find_route("G3935", "菏泽东", "合肥西")
             if g3935 is None:
                 errors.append("Missing G3935 geometry")
             else:
@@ -244,7 +250,7 @@ def main() -> int:
                         errors.append(f"G3935 does not pass {name}")
                 if g3935_geometry.distance(QgsGeometry.fromPointXY(QgsPointXY(114.8183029, 34.7720247))) < 0.1:
                     errors.append("G3935 incorrectly detours via Lankao South")
-            k1036 = route_features.get(148)
+            k1036 = find_route("K1036", "合肥", "北京丰台")
             if k1036 is None:
                 errors.append("Missing Hefei–Beijing Fengtai K1036 geometry")
             else:
@@ -259,7 +265,7 @@ def main() -> int:
                         errors.append(f"K1036 does not pass {name}")
                 if geometry.distance(QgsGeometry.fromPointXY(QgsPointXY(115.6850570, 37.7434930))) < 0.1:
                     errors.append("K1036 incorrectly detours via Hengshui")
-            k1786 = route_features.get(150)
+            k1786 = find_route("K1786", "东营", "北京丰台")
             if k1786 is None:
                 errors.append("Missing Dongying–Beijing Fengtai K1786 geometry")
             else:
@@ -419,7 +425,6 @@ def main() -> int:
             route_report = {"review_count": None, "max_station_snap_km": None, "routes": []}
         else:
             route_report = json.loads(report_path.read_text(encoding="utf-8"))
-            routes_by_seq = {route["seq"]: route for route in route_report["routes"]}
             network_overrides = {
                 int(route["seq"]): (
                     route["service_class"],
@@ -428,25 +433,21 @@ def main() -> int:
                 for route in route_report["routes"]
                 if route["service_class"] != route["preferred_network"]
             }
-            if network_overrides != EXPECTED_NETWORK_OVERRIDES:
+            if network_overrides != expected_network_overrides:
                 errors.append(
                     f"Unexpected service/network overrides: {network_overrides}"
                 )
-            for seq, (train, origin, destination, controls) in EXPECTED_NEW_ROUTES.items():
-                route = routes_by_seq.get(seq)
-                if route is None:
-                    errors.append(f"Missing route {seq}: {train}")
+            for (train, origin, destination), controls in EXPECTED_NEW_ROUTES.items():
+                matching_routes = [route for route in route_report["routes"] if
+                    (route["train"], route["origin"], route["destination"]) == (train, origin, destination)]
+                if not matching_routes:
+                    errors.append(f"Missing route: {train} {origin}–{destination}")
                     continue
-                actual = (
-                    route["train"],
-                    route["origin"],
-                    route["destination"],
-                    route.get("control_points", []),
-                )
-                if actual != (train, origin, destination, controls):
-                    errors.append(f"Route {seq} does not match its expected itinerary")
-                if route["status"] != "ok":
-                    errors.append(f"Route {seq} requires review")
+                for route in matching_routes:
+                    if route.get("control_points", []) != controls:
+                        errors.append(f"Route {route['seq']} does not match its expected itinerary")
+                    if route["status"] != "ok":
+                        errors.append(f"Route {route['seq']} requires review")
 
         project_crs = project.crs().authid()
         if not project_crs or project_crs.lower() == "unknown":

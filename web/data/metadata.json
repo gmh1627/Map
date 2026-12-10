@@ -1,9 +1,9 @@
 {
-  "rail_segments": 401017,
-  "rail_overview_segments": 30829,
-  "route_count": 150,
-  "station_count": 145,
-  "network_station_count": 5518,
+  "rail_segments": 475326,
+  "rail_overview_segments": 35337,
+  "route_count": 152,
+  "station_count": 147,
+  "network_station_count": 5647,
   "rail_city_count": 77,
   "province_boundaries": 35,
   "city_boundaries": 476,
@@ -12,21 +12,44 @@
   "railway_overview_min_span_degrees": 0.02,
   "route_simplify_degrees": 0.0,
   "administrative_simplify_degrees": 0.0,
+  "network_source": {
+    "provider": "Geofabrik / OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "extracts": [
+      {
+        "url": "https://download.geofabrik.de/asia/china-latest.osm.pbf",
+        "md5": "d6b14e73a40b9cd0c728ace8b722e3aa",
+        "bytes": 1661146903,
+        "osm_timestamp": "2026-12-09T21:20:55Z"
+      },
+      {
+        "url": "https://download.geofabrik.de/asia/taiwan-latest.osm.pbf",
+        "md5": "7e6d4cf8de8ab050433afda4a2f0348f",
+        "bytes": 330046574,
+        "osm_timestamp": "2026-12-09T21:20:55Z"
+      }
+    ],
+    "railway_ways": 526897,
+    "railway_nodes": 361859,
+    "previous_source_sha256": "a68b7d84c8bc1bd182f78a5be291007fcbdc0a773092a835444611ada2270a32",
+    "updated_at": "2026-12-10T16:06:28.722104+00:00",
+    "historical_routes": "Existing recorded journey geometry retained; national background and station layers refreshed."
+  },
   "summary": {
-    "route_count": 150,
-    "distance_km": 63248,
+    "route_count": 152,
+    "distance_km": 63350,
     "services": {
       "conventional": {
-        "trips": 54,
-        "table_km": 28049
+        "trips": 55,
+        "table_km": 28132
       },
       "highspeed": {
-        "trips": 96,
-        "table_km": 35199
+        "trips": 97,
+        "table_km": 35218
       }
     },
-    "station_count": 145,
+    "station_count": 147,
     "city_count": 77,
-    "latest_month": "2026.11"
+    "latest_month": "2026.12"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "provider": "Geofabrik / OpenStreetMap contributors",
+  "license": "ODbL 1.0",
+  "extracts": [
+    {
+      "url": "https://download.geofabrik.de/asia/china-latest.osm.pbf",
+      "md5": "d6b14e73a40b9cd0c728ace8b722e3aa",
+      "bytes": 1661146903,
+      "osm_timestamp": "2026-12-09T21:20:55Z"
+    },
+    {
+      "url": "https://download.geofabrik.de/asia/taiwan-latest.osm.pbf",
+      "md5": "7e6d4cf8de8ab050433afda4a2f0348f",
+      "bytes": 330046574,
+      "osm_timestamp": "2026-12-09T21:20:55Z"
+    }
+  ],
+  "railway_ways": 526897,
+  "railway_nodes": 361859,
+  "previous_source_sha256": "a68b7d84c8bc1bd182f78a5be291007fcbdc0a773092a835444611ada2270a32",
+  "updated_at": "2026-12-10T16:06:28.722104+00:00",
+  "historical_routes": "Existing recorded journey geometry retained; national background and station layers refreshed."
+}

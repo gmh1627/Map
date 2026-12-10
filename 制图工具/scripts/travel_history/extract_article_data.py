@@ -12,8 +12,8 @@ from parse_source import parse_rail_records as parse_article_rail_records
 DEFAULT_ARTICLE = Path(r"F:\Desktop\Blog\source\_posts\行旅杂记.md")
 EXPECTED_PROVINCES = 23
 EXPECTED_CITIES = 98
-EXPECTED_RAIL_TRIPS = 150
-EXPECTED_RAIL_DISTANCE_KM = 63248
+EXPECTED_RAIL_TRIPS = 152
+EXPECTED_RAIL_DISTANCE_KM = 63350
 
 
 def parse_args() -> argparse.Namespace:
@@ -71,10 +71,12 @@ def service_class(train: str, origin: str, destination: str) -> str:
     value = train.strip().upper()
     if value.startswith(("G", "D", "C", "S")):
         return "high_speed_emu"
-    if value == "不详":
+    if value in {"", "不详"}:
         # These six records all use 湛江西 after the 2018 opening of the
         # Jiangmen-Zhanjiang railway and are counted as EMU trips in the article.
         if "湛江西" in {origin, destination}:
+            return "high_speed_emu"
+        if {origin, destination} == {"小榄", "中山北"}:
             return "high_speed_emu"
     return "conventional"
 
@@ -120,7 +122,7 @@ def main() -> int:
     actual = (province_count, city_count, len(records), distance_km)
     if actual != expected:
         raise RuntimeError(f"Article totals do not match: expected {expected}, got {actual}")
-    if class_counts != {"conventional": 54, "high_speed_emu": 96}:
+    if class_counts != {"conventional": 55, "high_speed_emu": 97}:
         raise RuntimeError(f"Rail class totals do not match article: {class_counts}")
 
     warnings = []
