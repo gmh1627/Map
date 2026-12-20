@@ -1,10 +1,10 @@
 {
   "rail_segments": 475326,
   "rail_overview_segments": 35337,
-  "route_count": 152,
-  "station_count": 147,
+  "route_count": 155,
+  "station_count": 150,
   "network_station_count": 5647,
-  "rail_city_count": 77,
+  "rail_city_count": 78,
   "province_boundaries": 35,
   "city_boundaries": 476,
   "source": "F:\\Desktop\\Blog\\Map\\制图工具\\数据源\\GeoPackage\\travel_map_home2_min_gan.gpkg",
@@ -36,20 +36,20 @@
     "historical_routes": "Existing recorded journey geometry retained; national background and station layers refreshed."
   },
   "summary": {
-    "route_count": 152,
-    "distance_km": 63350,
+    "route_count": 155,
+    "distance_km": 64270,
     "services": {
       "conventional": {
-        "trips": 55,
-        "table_km": 28132
+        "trips": 56,
+        "table_km": 28526
       },
       "highspeed": {
-        "trips": 97,
-        "table_km": 35218
+        "trips": 99,
+        "table_km": 35744
       }
     },
-    "station_count": 147,
-    "city_count": 77,
+    "station_count": 150,
+    "city_count": 78,
     "latest_month": "2026.12"
   }
 }

@@ -198,6 +198,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--matches-json", type=Path, default=MATCH_REPORT)
     parser.add_argument("--output-gpkg", type=Path)
     parser.add_argument("--report-json", type=Path)
+    parser.add_argument("--reuse-existing", action="store_true", help="Keep unchanged, previously reviewed journey geometry")
     return parser.parse_args()
 
 
@@ -346,7 +347,18 @@ def write_routes(features: list[QgsFeature], output_path: Path) -> None:
         ]
     )
     layer.updateFields()
-    provider.addFeatures(features)
+    normalized = []
+    for feature in features:
+        output = QgsFeature(layer.fields())
+        output.setGeometry(feature.geometry())
+        output.setAttributes(
+            [feature[field.name()] for field in layer.fields()]
+            if feature.fields().count() else feature.attributes()
+        )
+        normalized.append(output)
+    ok, added = provider.addFeatures(normalized)
+    if not ok or len(added) != len(features):
+        raise RuntimeError("Unable to add all route features")
     layer.updateExtents()
 
     options = QgsVectorFileWriter.SaveVectorOptions()
@@ -382,6 +394,9 @@ def main() -> int:
     started = time.monotonic()
     payload = json.loads(args.input_json.resolve().read_text(encoding="utf-8"))
     matches = json.loads(args.matches_json.resolve().read_text(encoding="utf-8"))
+    existing_report = {}
+    if args.reuse_existing and OUTPUT_GPKG.exists() and ROUTE_REPORT.exists():
+        existing_report = json.loads(ROUTE_REPORT.read_text(encoding="utf-8"))
     station_matches = matches["station_matches"]
     station_coords = {
         name: (float(value["lon"]), float(value["lat"]))
@@ -396,6 +411,17 @@ def main() -> int:
     app = QgsApplication([], False)
     app.initQgis()
     try:
+        reusable = {}
+        if existing_report:
+            previous = QgsVectorLayer(f"{OUTPUT_GPKG.as_posix()}|layername=rail_routes", "previous_routes", "ogr")
+            if not previous.isValid():
+                raise RuntimeError("Unable to read existing route geometry")
+            reports = {int(item["seq"]): item for item in existing_report["routes"]}
+            for feature in previous.getFeatures():
+                item = reports.get(int(feature["seq"]))
+                if item and not feature.geometry().isEmpty():
+                    reusable[int(feature["seq"])] = (QgsFeature(feature), item)
+            del previous
         print("Reading railway geometry and building the routing graph...", flush=True)
         rail = QgsVectorLayer(
             f"{RAIL_GPKG.as_posix()}|layername=china_railwayosm__lines",
@@ -988,6 +1014,7 @@ def main() -> int:
             )
 
         records = payload["rail_records"]
+        reused_count = 0
         print(f"Routing {len(records)} railway records...", flush=True)
         for record_index, record in enumerate(records, 1):
             print(
@@ -995,6 +1022,13 @@ def main() -> int:
                 f"{record['origin']} -> {record['destination']}",
                 flush=True,
             )
+            old = reusable.get(int(record["seq"]))
+            identity_fields = ("date", "origin", "destination", "train", "distance_km", "service_class")
+            if old and all(old[1].get(field) == record.get(field) for field in identity_fields) and old[1].get("control_points", []) == record.get("control_points", []) and old[1].get("shaping_points") == record.get("shaping_points"):
+                route_features.append(old[0])
+                route_report.append({**old[1], **record})
+                reused_count += 1
+                continue
             service_class = record["service_class"]
             if service_class not in {"highspeed", "conventional"}:
                 raise RuntimeError(
@@ -1118,6 +1152,7 @@ def main() -> int:
             "review_count": sum(item["status"] == "review" for item in route_report),
             "elapsed_seconds": round(time.monotonic() - started, 1),
             "routes": route_report,
+            "reused_routes": reused_count,
         }
         ROUTE_REPORT.write_text(
             json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"

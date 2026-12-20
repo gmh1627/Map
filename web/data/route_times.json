@@ -1214,5 +1214,29 @@
     "origin": "北京",
     "destination": "蓟州",
     "train": "N1687"
+  },
+  "153": {
+    "date": "2026.12.18",
+    "time": "22:11-次日6:56",
+    "note": "",
+    "origin": "北京西",
+    "destination": "忻州",
+    "train": "V603"
+  },
+  "154": {
+    "date": "2026.12.20",
+    "time": "13:32-14:33",
+    "note": "",
+    "origin": "忻州西",
+    "destination": "应县西",
+    "train": "D2778"
+  },
+  "155": {
+    "date": "2026.12.20",
+    "time": "19:25-22:39",
+    "note": "",
+    "origin": "应县西",
+    "destination": "北京北",
+    "train": "D1130"
   }
 }

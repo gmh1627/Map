@@ -2,7 +2,7 @@
   "source": "F:\\Desktop\\Blog\\source\\_posts\\行旅杂记.md",
   "railway_source": "F:\\Desktop\\Blog\\source\\_posts\\行旅杂记.md",
   "province_count": 23,
-  "city_count": 98,
+  "city_count": 99,
   "places": [
     {
       "category": "province",
@@ -107,7 +107,8 @@
         "太原",
         "吕梁",
         "忻州",
-        "大同"
+        "大同",
+        "朔州"
       ]
     },
     {
@@ -264,11 +265,11 @@
       ]
     }
   ],
-  "rail_record_count": 152,
-  "station_count": 147,
+  "rail_record_count": 155,
+  "station_count": 150,
   "service_counts": {
-    "conventional": 55,
-    "highspeed": 97
+    "conventional": 56,
+    "highspeed": 99
   },
   "stations": [
     "上海",
@@ -335,6 +336,7 @@
     "广州东",
     "广州南",
     "广州白云",
+    "应县西",
     "府谷",
     "张家口",
     "张掖",
@@ -342,6 +344,8 @@
     "徐州",
     "德州",
     "德州东",
+    "忻州",
+    "忻州西",
     "扬州东",
     "敦煌",
     "新乡",
@@ -2313,6 +2317,39 @@
       "service_class": "conventional",
       "time": "9:21-10:24",
       "note": "11月25日车次变更后第一次乘车"
+    },
+    {
+      "seq": 153,
+      "date": "2026.12.18",
+      "origin": "北京西",
+      "destination": "忻州",
+      "train": "V603",
+      "distance_km": 394,
+      "service_class": "conventional",
+      "time": "22:11-次日6:56",
+      "note": ""
+    },
+    {
+      "seq": 154,
+      "date": "2026.12.20",
+      "origin": "忻州西",
+      "destination": "应县西",
+      "train": "D2778",
+      "distance_km": 149,
+      "service_class": "highspeed",
+      "time": "13:32-14:33",
+      "note": ""
+    },
+    {
+      "seq": 155,
+      "date": "2026.12.20",
+      "origin": "应县西",
+      "destination": "北京北",
+      "train": "D1130",
+      "distance_km": 377,
+      "service_class": "highspeed",
+      "time": "19:25-22:39",
+      "note": ""
     }
   ]
 }

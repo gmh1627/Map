@@ -27,8 +27,8 @@ class ArticleTimetableTests(unittest.TestCase):
 
     def test_current_article_has_complete_timetable_and_correct_direction(self):
         records = read_rail_records(DEFAULT_POST)
-        self.assertEqual(len(records), 152)
-        self.assertEqual(sum(r["distance_km"] for r in records), 63350)
+        self.assertEqual(len(records), 155)
+        self.assertEqual(sum(r["distance_km"] for r in records), 64270)
         def find(train, origin, destination):
             return next(r for r in records if (r["train"], r["origin"], r["destination"]) == (train, origin, destination))
         june_return = next(r for r in records if r["date"] == "2022.6.28" and r["origin"] == "广州南")
@@ -47,6 +47,17 @@ class ArticleTimetableTests(unittest.TestCase):
             tuple(find("N1687", "北京", "蓟州")[field] for field in ("date", "origin", "destination", "train", "distance_km", "time", "note", "service_class")),
             ("2026.12.5", "北京", "蓟州", "N1687", 83, "9:21-10:24", "11月25日车次变更后第一次乘车", "conventional"),
         )
+
+    def test_december_shanxi_trips_keep_user_timetable(self):
+        records = read_rail_records(DEFAULT_POST)
+        self.assertEqual([
+            tuple(r[field] for field in ("date", "origin", "destination", "train", "distance_km", "time", "service_class"))
+            for r in records[-3:]
+        ], [
+            ("2026.12.18", "北京西", "忻州", "V603", 394, "22:11-次日6:56", "conventional"),
+            ("2026.12.20", "忻州西", "应县西", "D2778", 149, "13:32-14:33", "highspeed"),
+            ("2026.12.20", "应县西", "北京北", "D1130", 377, "19:25-22:39", "highspeed"),
+        ])
 
     def test_blank_train_numbers_preserve_emu_classification(self):
         records = read_rail_records(DEFAULT_POST)
