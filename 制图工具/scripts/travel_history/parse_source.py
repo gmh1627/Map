@@ -45,6 +45,7 @@ PROVINCE_NAME_MAP = {
 # conventional physical line.
 CONVENTIONAL_TRAIN_EXCEPTIONS: set[str] = set()
 ROUTE_CONTROL_POINTS = {
+    ("通辽", "乌兰浩特", "K957"): ["洮南", "白城"],
     ("湛江", "北京西", "K158"): [
         "遂溪", "廉江", "陆川", "玉林", "贵港", "柳州", "桂林北",
         "全州南", "永州", "衡阳", "长沙", "武昌", "花园", "广水",

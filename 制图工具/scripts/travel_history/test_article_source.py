@@ -59,6 +59,11 @@ class ArticleTimetableTests(unittest.TestCase):
             ("2026.12.20", "应县西", "北京北", "D1130", 377, "19:25-22:39", "highspeed"),
         ])
 
+    def test_k957_passes_taonan_then_baicheng(self):
+        record = next(r for r in read_rail_records(DEFAULT_POST) if r["train"] == "K957")
+        self.assertEqual(record["control_points"], ["洮南", "白城"])
+        self.assertEqual((record["origin"], record["destination"], record["distance_km"]), ("通辽", "乌兰浩特", 357))
+
     def test_blank_train_numbers_preserve_emu_classification(self):
         records = read_rail_records(DEFAULT_POST)
         blanks = [r for r in records if not r["train"]]

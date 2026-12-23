@@ -2168,7 +2168,11 @@
       "distance_km": 357,
       "service_class": "conventional",
       "time": "17:30-22:01",
-      "note": ""
+      "note": "",
+      "control_points": [
+        "洮南",
+        "白城"
+      ]
     },
     {
       "seq": 142,

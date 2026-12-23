@@ -61,6 +61,8 @@ HIGH_SPEED_KEYWORDS = ("高速", "高铁", "客专", "城际")
 # the weighted shortest route.  Coordinates come from the local OSM station
 # layer in travel_map_home2_min_gan.gpkg.
 WAYPOINT_COORDS = {
+    "洮南": (122.8030835, 45.3383817),
+    "白城": (122.8591067, 45.6156263),
     "庐江西": (117.2124520, 31.2698065),
     "舒城东": (117.0420420, 31.4869977),
     "桐城南": (116.9593385, 30.8752543),

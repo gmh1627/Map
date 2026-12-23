@@ -35,6 +35,7 @@ EXPECTED_COUNTS = {
     "统一市界": 1,
 }
 EXPECTED_NEW_ROUTES = {
+    ("K957", "通辽", "乌兰浩特"): ["洮南", "白城"],
     ("", "小榄", "中山北"): [],
     ("G7725", "合肥南", "芜湖"): ["无为", "铜陵"],
     ("D901", "北京西", "广州"): ["涿州东", "石家庄", "郑州东", "广州北"],
@@ -291,6 +292,22 @@ def main() -> int:
                     progress.append(geometry.lineLocatePoint(point))
                 if any(position < 0 for position in progress) or progress != sorted(progress):
                     errors.append("K1786 control stations are not in the recorded order")
+            k957 = find_route("K957", "通辽", "乌兰浩特")
+            if k957 is None:
+                errors.append("Missing Tongliao–Ulanhot K957 geometry")
+            else:
+                geometry = k957.geometry()
+                progress = []
+                for name, coordinate in (
+                    ("Taonan", (122.8030835, 45.3383817)),
+                    ("Baicheng", (122.8591067, 45.6156263)),
+                ):
+                    point = QgsGeometry.fromPointXY(QgsPointXY(*coordinate))
+                    if geometry.distance(point) > 0.005:
+                        errors.append(f"K957 does not pass {name}")
+                    progress.append(geometry.lineLocatePoint(point))
+                if any(position < 0 for position in progress) or progress != sorted(progress):
+                    errors.append("K957 does not pass Taonan before Baicheng")
         else:
             service_mismatches = []
 
