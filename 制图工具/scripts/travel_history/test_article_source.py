@@ -64,6 +64,13 @@ class ArticleTimetableTests(unittest.TestCase):
         self.assertEqual(record["control_points"], ["洮南", "白城"])
         self.assertEqual((record["origin"], record["destination"], record["distance_km"]), ("通辽", "乌兰浩特", 357))
 
+    def test_northeast_routes_keep_reviewed_intermediate_stations(self):
+        records = {r["train"]: r for r in read_rail_records(DEFAULT_POST)}
+        self.assertEqual(records["K4259"]["control_points"], ["齐齐哈尔", "免渡河", "牙克石"])
+        self.assertEqual(records["4184"]["control_points"], ["牙克石"])
+        self.assertEqual(records["K4259"]["distance_km"], 626)
+        self.assertEqual(records["4184"]["distance_km"], 506)
+
     def test_blank_train_numbers_preserve_emu_classification(self):
         records = read_rail_records(DEFAULT_POST)
         blanks = [r for r in records if not r["train"]]

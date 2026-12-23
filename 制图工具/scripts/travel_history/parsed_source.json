@@ -2194,7 +2194,12 @@
       "distance_km": 626,
       "service_class": "conventional",
       "time": "20:59-次日07:36",
-      "note": ""
+      "note": "",
+      "control_points": [
+        "齐齐哈尔",
+        "免渡河",
+        "牙克石"
+      ]
     },
     {
       "seq": 144,
@@ -2205,7 +2210,10 @@
       "distance_km": 506,
       "service_class": "conventional",
       "time": "08:15-20:28",
-      "note": ""
+      "note": "",
+      "control_points": [
+        "牙克石"
+      ]
     },
     {
       "seq": 145,

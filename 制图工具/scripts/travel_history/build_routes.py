@@ -18,6 +18,7 @@ from collections import Counter
 from pathlib import Path
 
 from parse_source import route_control_points
+from regional_route_reference import northeast_routes, referenced_route, trip_key
 
 import networkx as nx
 import numpy as np
@@ -413,6 +414,7 @@ def main() -> int:
     app = QgsApplication([], False)
     app.initQgis()
     try:
+        regional_references = northeast_routes() if args.input_json.resolve() == PARSED.resolve() else {}
         reusable = {}
         if existing_report:
             previous = QgsVectorLayer(f"{OUTPUT_GPKG.as_posix()}|layername=rail_routes", "previous_routes", "ogr")
@@ -1017,6 +1019,7 @@ def main() -> int:
 
         records = payload["rail_records"]
         reused_count = 0
+        regional_count = 0
         print(f"Routing {len(records)} railway records...", flush=True)
         for record_index, record in enumerate(records, 1):
             print(
@@ -1024,6 +1027,13 @@ def main() -> int:
                 f"{record['origin']} -> {record['destination']}",
                 flush=True,
             )
+            reference = regional_references.get(trip_key(record["date"], record["origin"], record["destination"]))
+            if reference:
+                output, route = referenced_route(record, *reference)
+                route_features.append(output)
+                route_report.append(route)
+                regional_count += 1
+                continue
             old = reusable.get(int(record["seq"]))
             identity_fields = ("date", "origin", "destination", "train", "distance_km", "service_class")
             if old and all(old[1].get(field) == record.get(field) for field in identity_fields) and old[1].get("control_points", []) == record.get("control_points", []) and old[1].get("shaping_points") == record.get("shaping_points"):
@@ -1155,6 +1165,7 @@ def main() -> int:
             "elapsed_seconds": round(time.monotonic() - started, 1),
             "routes": route_report,
             "reused_routes": reused_count,
+            "regional_reference_routes": regional_count,
         }
         ROUTE_REPORT.write_text(
             json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"

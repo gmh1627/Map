@@ -18,7 +18,7 @@
   const cityPromises = {};
   let cityLabelKey = null;
   let stationKey = null;
-  const DATA_VERSION = "f8081a9169c0";
+  const DATA_VERSION = "de6dd2d2b919";
   const selectedYears = new Set();
   let selectedHub = "all";
   const stationCoordinates = new Map();

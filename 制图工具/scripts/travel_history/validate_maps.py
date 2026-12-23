@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from railway_stats import railway_statistics, railway_subtitle
+from regional_route_reference import northeast_routes, trip_key
 
 from qgis.PyQt.QtGui import QImage
 from qgis.core import (
@@ -36,6 +37,8 @@ EXPECTED_COUNTS = {
 }
 EXPECTED_NEW_ROUTES = {
     ("K957", "通辽", "乌兰浩特"): ["洮南", "白城"],
+    ("K4259", "白城", "海拉尔"): ["齐齐哈尔", "免渡河", "牙克石"],
+    ("4184", "海拉尔", "满归"): ["牙克石"],
     ("", "小榄", "中山北"): [],
     ("G7725", "合肥南", "芜湖"): ["无为", "铜陵"],
     ("D901", "北京西", "广州"): ["涿州东", "石家庄", "郑州东", "广州北"],
@@ -146,6 +149,21 @@ def main() -> int:
                 for feature in route_layers[0].getFeatures()
             }
             station_layers = project.mapLayersByName("记录车站")
+            national_by_trip = {
+                trip_key(feature["date"], feature["origin"], feature["destination"]): feature
+                for feature in route_features.values()
+            }
+            web_by_trip = {
+                trip_key(item["properties"]["date"], item["properties"]["origin"], item["properties"]["destination"]): item
+                for item in features
+            } if web_path.exists() else {}
+            for identity, (reference, _) in northeast_routes().items():
+                national = national_by_trip.get(identity)
+                if national is None or national.geometry().asWkb() != reference.geometry().asWkb():
+                    errors.append(f"Northeast route {identity}: national map differs from regional reference")
+                web = web_by_trip.get(identity)
+                if web is None or web["geometry"] != json.loads(reference.geometry().asJson(6)):
+                    errors.append(f"Northeast route {identity}: web differs from regional reference")
             station_points = {
                 str(feature["name"]): feature.geometry().asPoint()
                 for feature in station_layers[0].getFeatures()
